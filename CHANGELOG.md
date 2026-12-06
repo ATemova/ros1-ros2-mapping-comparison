@@ -18,6 +18,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 - `metrics/summarize_metrics.py` and `metrics/compare_runs.py` print a deprecation warning and will be removed in v2.0.0; use `analyze_run.py` and `compare_groups.py`.
 
+### Fixed
+
+- Windows (and any non-UTF-8 locale): scripts crashed with `UnicodeEncodeError` when printing δ/α/± to a pipe or redirected output (e.g. `compare_groups.py`, `sample_size.py`, and 11 failing tests). Entry-point scripts now write stdout/stderr as UTF-8, and every text `open()` and `subprocess.run(text=True)` uses `encoding="utf-8"` explicitly.
+
 ## [0.3.0] - 2026-11-05
 
 ### Added

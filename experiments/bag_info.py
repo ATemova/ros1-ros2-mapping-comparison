@@ -13,7 +13,7 @@ import sys
 
 def count_ros2(path, topic):
     import yaml
-    with open(os.path.join(path, "metadata.yaml")) as f:
+    with open(os.path.join(path, "metadata.yaml"), encoding="utf-8") as f:
         meta = yaml.safe_load(f)["rosbag2_bagfile_information"]
     for t in meta.get("topics_with_message_count", []):
         if t["topic_metadata"]["name"] == topic:
@@ -50,4 +50,7 @@ def main():
 
 
 if __name__ == "__main__":
+    for _stream in (sys.stdout, sys.stderr):
+        if hasattr(_stream, "reconfigure"):
+            _stream.reconfigure(encoding="utf-8")
     main()

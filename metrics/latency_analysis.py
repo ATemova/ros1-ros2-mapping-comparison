@@ -42,7 +42,7 @@ ACTIVE_TAIL_S = 1.0
 
 def load_events(path):
     events = []
-    with open(path, newline="") as f:
+    with open(path, newline="", encoding="utf-8") as f:
         for row in csv.DictReader(f):
             try:
                 ev = {"event": row["event"], "wall": float(row["wall"]),
@@ -162,4 +162,7 @@ def main():
 
 
 if __name__ == "__main__":
+    for _stream in (sys.stdout, sys.stderr):
+        if hasattr(_stream, "reconfigure"):
+            _stream.reconfigure(encoding="utf-8")
     main()

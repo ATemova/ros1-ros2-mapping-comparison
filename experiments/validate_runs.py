@@ -84,7 +84,7 @@ def validate(value, schema, path="$"):
 def load_schemas():
     out = {}
     for name in FILES:
-        with open(os.path.join(SCHEMA_DIR, f"{name}.schema.json")) as f:
+        with open(os.path.join(SCHEMA_DIR, f"{name}.schema.json"), encoding="utf-8") as f:
             out[name] = json.load(f)
     return out
 
@@ -107,7 +107,7 @@ def validate_run(run_dir, schemas):
         if not os.path.exists(path):
             continue
         try:
-            with open(path) as f:
+            with open(path, encoding="utf-8") as f:
                 doc = json.load(f)
         except (OSError, ValueError) as e:
             problems[name] = [f"unreadable: {e}"]
@@ -177,4 +177,7 @@ def main():
 
 
 if __name__ == "__main__":
+    for _stream in (sys.stdout, sys.stderr):
+        if hasattr(_stream, "reconfigure"):
+            _stream.reconfigure(encoding="utf-8")
     main()

@@ -51,7 +51,7 @@ class FloorplanTest(unittest.TestCase):
         shutil.rmtree(self.d)
 
     def run_py(self, *args):
-        r = subprocess.run([sys.executable] + list(args), cwd=REPO, capture_output=True, text=True)
+        r = subprocess.run([sys.executable] + list(args), cwd=REPO, capture_output=True, text=True, encoding="utf-8")
         self.assertEqual(r.returncode, 0, r.stderr)
         return r
 

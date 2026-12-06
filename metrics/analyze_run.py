@@ -57,7 +57,7 @@ def system_section(path):
 
 def processes_section(path):
     per_role = {}
-    with open(path, newline="") as f:
+    with open(path, newline="", encoding="utf-8") as f:
         for row in csv.DictReader(f):
             try:
                 n = int(row["n_procs"])
@@ -102,7 +102,7 @@ def slope(x, y):
 
 def network_section(path):
     first, last = {}, {}
-    with open(path, newline="") as f:
+    with open(path, newline="", encoding="utf-8") as f:
         for row in csv.DictReader(f):
             try:
                 vals = [float(row["elapsed_time_sec"])] + [int(row[k]) for k in
@@ -195,7 +195,7 @@ def analyze(run_dir, reference_traj=None, reference_map=None, ref_max_angle=10.0
     meta = {}
     meta_path = os.path.join(run_dir, "run_meta.json")
     if os.path.exists(meta_path):
-        with open(meta_path) as f:
+        with open(meta_path, encoding="utf-8") as f:
             meta = json.load(f)
     bag_id = meta.get("bag_id")
     if bag_id and not reference_traj:
@@ -271,7 +271,7 @@ def main():
     args = ap.parse_args()
 
     res = analyze(args.run_dir, args.reference_traj, args.reference_map, args.ref_max_angle)
-    with open(os.path.join(args.run_dir, "run_metrics.json"), "w") as f:
+    with open(os.path.join(args.run_dir, "run_metrics.json"), "w", encoding="utf-8") as f:
         json.dump(res, f, indent=2, sort_keys=True)
         f.write("\n")
     for name, err in (res.get("errors") or {}).items():
@@ -282,4 +282,7 @@ def main():
 
 
 if __name__ == "__main__":
+    for _stream in (sys.stdout, sys.stderr):
+        if hasattr(_stream, "reconfigure"):
+            _stream.reconfigure(encoding="utf-8")
     main()

@@ -118,7 +118,7 @@ def raycast(x, y, yaw):
 
 
 def write_groundtruth(path, duration, x0, y0, yaw0, rate_hz=10.0):
-    with open(path, "w") as f:
+    with open(path, "w", encoding="utf-8") as f:
         n = int(duration * rate_hz)
         for i in range(n):
             t = i / rate_hz
@@ -160,7 +160,7 @@ def write_reference_map(stem, x0, y0, res=0.05, margin=1.0):
     with open(f"{stem}.reference.pgm", "wb") as f:
         f.write(f"P5\n{W} {H}\n255\n".encode())
         f.write(img.tobytes())
-    with open(f"{stem}.reference.yaml", "w") as f:
+    with open(f"{stem}.reference.yaml", "w", encoding="utf-8") as f:
         f.write(f"image: {os.path.basename(stem)}.reference.pgm\nresolution: {res}\n"
                 f"origin: [{ox:.6f}, {oy:.6f}, 0.0]\nnegate: 0\noccupied_thresh: 0.65\nfree_thresh: 0.196\n")
 
@@ -297,4 +297,7 @@ def main():
 
 
 if __name__ == "__main__":
+    for _stream in (sys.stdout, sys.stderr):
+        if hasattr(_stream, "reconfigure"):
+            _stream.reconfigure(encoding="utf-8")
     main()

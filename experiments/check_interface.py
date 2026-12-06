@@ -49,7 +49,7 @@ MAKE_INTERNAL = {"MAKEFILE_LIST", "MATRIX", "VARIANT", "SHELL"}
 
 
 def read(rel):
-    with open(os.path.join(ROOT, rel)) as f:
+    with open(os.path.join(ROOT, rel), encoding="utf-8") as f:
         return f.read()
 
 
@@ -90,7 +90,7 @@ def env_surface():
 def _help(script, sub):
     cmd = [sys.executable, os.path.join(ROOT, script)] + ([sub] if sub else []) + ["--help"]
     env = dict(os.environ, COLUMNS="200")
-    r = subprocess.run(cmd, capture_output=True, text=True, env=env, cwd=ROOT)
+    r = subprocess.run(cmd, capture_output=True, text=True, env=env, cwd=ROOT, encoding="utf-8")
     if r.returncode != 0:
         raise RuntimeError(f"{' '.join(cmd[1:])} failed:\n{r.stderr.strip()}")
     return r.stdout
@@ -132,7 +132,7 @@ def cli_surface():
 def schema_surface():
     out = {}
     for path in sorted(glob.glob(os.path.join(ROOT, "schemas", "*.schema.json"))):
-        with open(path) as f:
+        with open(path, encoding="utf-8") as f:
             s = json.load(f)
         props = {}
         for name, spec in s.get("properties", {}).items():
@@ -215,7 +215,7 @@ def main(argv=None):
         print(f"check_interface: {e}", file=sys.stderr)
         return 2
     if args.update:
-        with open(args.snapshot, "w") as f:
+        with open(args.snapshot, "w", encoding="utf-8") as f:
             json.dump(current, f, indent=2, sort_keys=True)
             f.write("\n")
         print(f"wrote {os.path.relpath(args.snapshot, ROOT)}")
@@ -223,7 +223,7 @@ def main(argv=None):
     if not os.path.isfile(args.snapshot):
         print(f"{args.snapshot} missing; create it with --update", file=sys.stderr)
         return 2
-    with open(args.snapshot) as f:
+    with open(args.snapshot, encoding="utf-8") as f:
         recorded = json.load(f)
     breaking, added = compare(recorded, current)
     for a in added:
@@ -243,4 +243,7 @@ def main(argv=None):
 
 
 if __name__ == "__main__":
+    for _stream in (sys.stdout, sys.stderr):
+        if hasattr(_stream, "reconfigure"):
+            _stream.reconfigure(encoding="utf-8")
     sys.exit(main())

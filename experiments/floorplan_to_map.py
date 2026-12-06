@@ -144,7 +144,7 @@ def write_map(stem, img, resolution, origin=(0.0, 0.0, 0.0)):
     with open(stem + ".pgm", "wb") as f:
         f.write(f"P5\n{w} {h}\n255\n".encode())
         f.write(img.tobytes())
-    with open(stem + ".yaml", "w") as f:
+    with open(stem + ".yaml", "w", encoding="utf-8") as f:
         f.write(f"image: {os.path.basename(stem)}.pgm\nresolution: {resolution}\n"
                 f"origin: [{origin[0]:.6f}, {origin[1]:.6f}, {origin[2]:.9f}]\n"
                 "negate: 0\noccupied_thresh: 0.65\nfree_thresh: 0.196\n")
@@ -191,4 +191,7 @@ def main():
 
 
 if __name__ == "__main__":
+    for _stream in (sys.stdout, sys.stderr):
+        if hasattr(_stream, "reconfigure"):
+            _stream.reconfigure(encoding="utf-8")
     main()

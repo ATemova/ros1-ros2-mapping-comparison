@@ -140,7 +140,7 @@ def order_groups(names, baseline=None):
 # ---------------------------------------------------------------- per-run metrics
 def load_elapsed(path):
     out = []
-    with open(path, newline="") as f:
+    with open(path, newline="", encoding="utf-8") as f:
         for row in csv.DictReader(f):
             try:
                 out.append(float(row["elapsed_time_sec"]))
@@ -174,7 +174,7 @@ def discover(results_dir):
     for meta_path in sorted(glob.glob(os.path.join(results_dir, "*", "*", "run_meta.json"))):
         run_dir = os.path.dirname(meta_path)
         try:
-            with open(meta_path) as f:
+            with open(meta_path, encoding="utf-8") as f:
                 meta = json.load(f)
         except (OSError, ValueError) as e:
             print(f"Skipping {run_dir}: unreadable run_meta.json ({e})", file=sys.stderr)
@@ -226,7 +226,7 @@ def param_check(groups):
         for r in runs:
             path = os.path.join(r["_dir"], "effective_params.json")
             try:
-                with open(path) as f:
+                with open(path, encoding="utf-8") as f:
                     eff = json.load(f)
             except (OSError, ValueError):
                 without.append(r["_dir"])
@@ -408,7 +408,7 @@ def write_runs_csv(path, groups, group_by):
     fields = ["group", "stack", "ros_distro", "rmw", "variant", "condition", "arch", "run_dir", "experiment_id",
               "algo", "mode", "bag_id", "rate", "run_tag", "samples"]
     fields += [k for k, _, _ in METRICS + EXTRA_METRICS]
-    with open(path, "w", newline="") as f:
+    with open(path, "w", newline="", encoding="utf-8") as f:
         w = csv.DictWriter(f, fieldnames=fields)
         w.writeheader()
         for g, runs in groups.items():
@@ -469,7 +469,7 @@ def load_groups(args):
         summary_path = os.path.join(r["_dir"], "run_metrics.json")
         if os.path.exists(summary_path):
             try:
-                with open(summary_path) as f:
+                with open(summary_path, encoding="utf-8") as f:
                     m.update(json.load(f).get("summary", {}))
             except (OSError, ValueError) as e:
                 print(f"{r['_dir']}: unreadable run_metrics.json ({e})", file=sys.stderr)
@@ -516,10 +516,10 @@ def main():
     print(md, end="")
 
     if args.markdown:
-        with open(args.markdown, "w") as f:
+        with open(args.markdown, "w", encoding="utf-8") as f:
             f.write(md)
     if args.json:
-        with open(args.json, "w") as f:
+        with open(args.json, "w", encoding="utf-8") as f:
             json.dump(report, f, indent=2)
             f.write("\n")
     if args.csv:
@@ -531,4 +531,7 @@ def main():
 
 
 if __name__ == "__main__":
+    for _stream in (sys.stdout, sys.stderr):
+        if hasattr(_stream, "reconfigure"):
+            _stream.reconfigure(encoding="utf-8")
     main()
