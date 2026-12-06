@@ -11,7 +11,7 @@ make paper-figures TAGS="<tag> <rmw_tag> <distro_tag>"
 | Output | Content |
 |---|---|
 | `tables/<tag>.tex` | booktabs table: mean ± 95% CI per group, difference to the baseline (%), Mann-Whitney p (Holm-adjusted for 3+ groups), Cliff's δ, Kruskal-Wallis p for 3+ groups. Two groups → `table`, more → `table*`. |
-| `figures/<tag>_<metric>.pdf/.svg` | Per-run values per group (box + points), single column (3.5 in). |
+| `figures/<tag>_<metric>.pdf/.svg` | Per-run values per group (box + points), single column (3.5 in); double column (7.16 in) for 5+ groups. |
 | `figures/<tag>_overview.pdf/.svg` | Up to 8 metrics side by side, double column (7.16 in). |
 | `figures/<tag>_effects.pdf/.svg` | Cliff's δ for every comparison and metric; filled = p < 0.05, grey band = negligible (abs(δ) < 0.147), dotted = medium/large thresholds. |
 | `generated.json` | Which report each output came from, with its SHA-256. |

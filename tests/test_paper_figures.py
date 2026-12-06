@@ -136,6 +136,21 @@ class PaperFiguresTest(unittest.TestCase):
             else:
                 self.assertIn(b"<svg", a)
 
+    @unittest.skipUnless(HAVE_MPL, "matplotlib not installed")
+    def test_figure_widths(self):
+        import re
+        out = os.path.join(self.d, "widths")
+        r = self.run_pf(out, "--tags", "main", "rmw")
+        self.assertEqual(r.returncode, 0, r.stderr)
+        single, double = pf.SINGLE_COL_IN * 72, pf.DOUBLE_COL_IN * 72
+        expected = {"main_cpu_mean.pdf": single, "main_effects.pdf": single, "rmw_effects.pdf": single,
+                    "main_overview.pdf": double, "rmw_overview.pdf": double}
+        for name, width in expected.items():
+            data = open(os.path.join(out, "figures", name), "rb").read()
+            box = re.search(rb"/MediaBox \[ *0 +0 +([\d.]+) +([\d.]+) *\]", data)
+            self.assertIsNotNone(box, name)
+            self.assertAlmostEqual(float(box.group(1)), width, delta=0.5, msg=name)
+
 
 if __name__ == "__main__":
     unittest.main()
