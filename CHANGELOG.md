@@ -9,6 +9,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Added
 
+- Windows setup in the README: analysis and tests in Git Bash/PowerShell without `make`; the full Docker pipeline through WSL 2 and Docker Desktop.
 - Floor-plan references: `experiments/floorplan_to_map.py` turns a plan image into an occupancy grid (scale from metres per pixel or one measured distance, crop, room seeds, wall surfaces only); `map_quality.py register` places it in a bag's SLAM map frame (full rotation search, coarse to fine), reports the fit, warns about near-symmetric alternatives and writes an overlay PNG.
 - Publication output (#22): `metrics/paper_figures.py` and `make paper-figures TAGS="..."` turn one or more `report.json` files into vector figures (PDF and SVG, single and double column, colour-blind-safe palette, embedded TrueType fonts) and LaTeX booktabs tables (mean ± 95% CI, difference, Holm-adjusted p, Cliff's δ, Kruskal-Wallis for 3+ groups) in `paper/figures` and `paper/tables`. Per-metric strip/box plots, a multi-metric overview and a Cliff's δ effect plot. Output is byte-identical for the same input; `paper/generated.json` records each report's SHA-256.
 - Stable interface (#27): `docs/interface.md` declares what v1.0.0 freezes (data formats and `report.json` keys, make targets and variables, the runners' environment variables, the CLIs of the analysis scripts), what is experimental and the deprecation policy. `docs/interface.json` records it; `experiments/check_interface.py` / `make interface` (part of `make check` and CI) fails on a breaking change.
@@ -20,6 +21,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Fixed
 
+- Line endings: `.gitattributes` keeps every checkout on LF. Windows clones (Git's default `core.autocrlf=true`) had CRLF shell scripts that failed in the containers with `/usr/bin/env: 'bash\r'`.
 - Paper figures have exactly the column widths they are made for (3.5 in single, 7.16 in double): constrained layout instead of tight-bbox cropping, which had made them 3.1–4.1 in wide and per-metric figures with 5+ groups 5 in wide. With 5+ groups (e.g. Humble/Jazzy × three RMWs) group names are wrapped onto two lines instead of overlapping, per-metric figures use the double column, and the effects legend and axis label stay inside the column. The two-group LaTeX table fits one column (`\tabcolsep` 4pt).
 - Windows (and any non-UTF-8 locale): scripts crashed with `UnicodeEncodeError` when printing δ/α/± to a pipe or redirected output (e.g. `compare_groups.py`, `sample_size.py`, and 11 failing tests). Entry-point scripts now write stdout/stderr as UTF-8, and every text `open()` and `subprocess.run(text=True)` uses `encoding="utf-8"` explicitly.
 

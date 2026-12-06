@@ -84,6 +84,34 @@ The pipeline, metrics and analysis can be exercised without hardware.
 
 > ROS1 Noetic does not run natively on macOS, and ROS2 Humble is not officially supported there either. On a Mac, use the Docker workflow below (pipeline testing only — a container cannot access USB/serial LiDAR hardware).
 
+### Windows
+
+ROS1 and ROS2 do not run natively on Windows here either. Two ways to work:
+
+**Analysis and tests only (no ROS, no Docker).** Unit tests, metrics, statistics, reports and paper figures are plain Python and run in Git Bash or PowerShell. `make` is not available there, so call the scripts directly:
+
+```
+python -m pip install -r requirements.txt
+python -m unittest discover -s tests
+python metrics/compare_groups.py --tag <run_tag> --group-by stack
+python metrics/paper_figures.py --tags <tag>
+```
+
+Use `python3` instead of `python` if that is how your Python is installed (Microsoft Store Python provides both).
+
+**Full pipeline (Docker, `make`).** Install [WSL 2](https://learn.microsoft.com/windows/wsl/install) with Ubuntu and [Docker Desktop](https://docs.docker.com/desktop/setup/install/windows-install/) with *WSL integration* enabled for that distribution, then work inside the Ubuntu terminal:
+
+```
+sudo apt-get update && sudo apt-get install -y make git python3-pip
+git clone https://github.com/ATemova/ros1-ros2-mapping-comparison.git ~/ros1-ros2-mapping-comparison
+cd ~/ros1-ros2-mapping-comparison
+make images && make synthetic && make matrix RUNS=3
+```
+
+Clone inside the WSL file system (`~/...`), not under `/mnt/c/...`: bind mounts from the Windows drive are slow and the containers run with your WSL user ID. As on a Mac, containers cannot reach a USB LiDAR, so Windows is for replay only.
+
+Line endings: `.gitattributes` keeps every checkout on LF, because scripts with Windows (CRLF) line endings fail inside the containers with `/usr/bin/env: 'bash\r': No such file or directory`. A clone made before `.gitattributes` existed still has CRLF files; refresh it once (this discards uncommitted changes) with `git rm -rq --cached . && git reset -q --hard`.
+
 ## Quick Start
 
 Everything runs in Docker through `make` (`make help` lists all targets):
@@ -112,7 +140,7 @@ make validate
 make check
 ```
 
-> A container cannot access USB/serial LiDAR hardware, so on a Mac use Docker for replay only.
+> A container cannot access USB/serial LiDAR hardware, so on a Mac or Windows use Docker for replay only.
 
 ## Running Experiments
 
