@@ -7,7 +7,7 @@ Reads the report.json that make_report.py / compare_groups.py write for each bat
   paper/tables/<name>.tex              booktabs table: mean ± 95% CI per group, difference
                                        to the baseline, p (Holm-adjusted when there are
                                        several comparisons) and Cliff's δ
-  paper/figures/<name>_<metric>.pdf    one metric, per-run values per group (single column)
+  paper/figures/<name>_<metric>.pdf    one metric, per-run values per group (single column; double for 5+ groups)
   paper/figures/<name>_overview.pdf    the selected metrics side by side (double column)
   paper/figures/<name>_effects.pdf     Cliff's δ of every comparison (single column)
 
@@ -19,7 +19,9 @@ byte-identical files, so regenerated figures only show up in a diff when the dat
   paper_figures.py --report results/reports/x/report.json --name main --all-metrics
   make paper-figures TAGS="20261201_matrix 20261202_rmw"
 
-Figure widths: single column 3.5 in, double column 7.16 in (IEEE/ACM two-column).
+Figure widths: single column 3.5 in, double column 7.16 in (IEEE/ACM two-column). The saved figures
+have exactly these widths (constrained layout, no tight-bbox cropping), so fonts stay at their
+nominal size when included with width=\\columnwidth or width=\\textwidth.
 """
 
 import argparse
@@ -30,6 +32,7 @@ import os
 import random
 import re
 import sys
+import textwrap
 
 SINGLE_COL_IN = 3.5
 DOUBLE_COL_IN = 7.16
@@ -205,6 +208,7 @@ def table_tex(report, rows, name, caption=None, float_env=True):
              r"% Needs \usepackage{booktabs}."]
     if float_env:
         lines += [r"\begin{table*}[t]" if k > 2 else r"\begin{table}[t]", r"\centering", r"\small",
+                  r"\setlength{\tabcolsep}{4pt}",   # two-group table fits one 3.5 in column
                   f"\\caption{{{caption}}}", f"\\label{{tab:{name}}}"]
     lines += [f"\\begin{{tabular}}{{{cols}}}", r"\toprule", " & ".join(head) + r" \\", r"\midrule"]
     lines += body
@@ -231,7 +235,8 @@ def setup_matplotlib():
         "lines.linewidth": 0.8,
         "pdf.fonttype": 42, "ps.fonttype": 42,     # embed TrueType, no Type 3 fonts
         "svg.fonttype": "none", "svg.hashsalt": "paper-figures",
-        "savefig.bbox": "tight", "savefig.pad_inches": 0.02,
+        "savefig.bbox": None,                      # exact column widths; layout="constrained" fits the labels
+        "figure.constrained_layout.h_pad": 0.02, "figure.constrained_layout.w_pad": 0.02,
     })
     return plt
 
@@ -245,7 +250,7 @@ def save(fig, base, formats, outputs):
         outputs.append(path)
 
 
-def strip_box(ax, row, order, colors, seed, rotate=None):
+def strip_box(ax, row, order, colors, seed, rotate=None, wrap=False):
     rng = random.Random(seed)
     data = [[v for v in row["groups"][g]["values"] if finite(v)] for g in order]
     pos = list(range(1, len(order) + 1))
@@ -262,17 +267,19 @@ def strip_box(ax, row, order, colors, seed, rotate=None):
     ax.set_xticks(pos)
     if rotate is None:
         rotate = len(order) > 3
-    ax.set_xticklabels([display_name(g) for g in order], rotation=25 if rotate else 0,
-                       ha="right" if rotate else "center", rotation_mode="anchor")
+    names = [display_name(g).replace(" / ", "\n") if wrap else display_name(g) for g in order]
+    angle = (90 if wrap else 25) if rotate else 0
+    ax.set_xticklabels(names, rotation=angle, ha="right" if angle == 25 else "center",
+                       va="top", rotation_mode="anchor" if angle == 25 else "default")
     ax.set_xlim(0.4, len(order) + 0.6)
     ax.set_ylabel(row["unit"] or "value")
     ax.set_title(row["label"])
 
 
 def metric_figure(plt, row, order, colors, base, formats, outputs):
-    width = SINGLE_COL_IN if len(order) <= 4 else DOUBLE_COL_IN / 2 * 1.4
-    fig, ax = plt.subplots(figsize=(width, 2.3))
-    strip_box(ax, row, order, colors, seed=row["metric"])
+    many = len(order) > 4
+    fig, ax = plt.subplots(figsize=(DOUBLE_COL_IN if many else SINGLE_COL_IN, 2.3), layout="constrained")
+    strip_box(ax, row, order, colors, seed=row["metric"], rotate=False if many else None, wrap=many)
     save(fig, base, formats, outputs)
     plt.close(fig)
 
@@ -281,13 +288,14 @@ def overview_figure(plt, rows, order, colors, base, formats, outputs, ncols=4):
     n = len(rows)
     ncols = min(ncols, n)
     nrows = math.ceil(n / ncols)
-    fig, axes = plt.subplots(nrows, ncols, figsize=(DOUBLE_COL_IN, 1.9 * nrows), squeeze=False)
+    many = len(order) > 4
+    fig, axes = plt.subplots(nrows, ncols, figsize=(DOUBLE_COL_IN, (2.5 if many else 1.9) * nrows), squeeze=False,
+                             layout="constrained")
     for ax, row in zip(axes.flat, rows):
         strip_box(ax, row, order, colors, seed=row["metric"],
-                  rotate=len(order) > 2 or any(len(display_name(g)) > 10 for g in order))
+                  rotate=len(order) > 2 or any(len(display_name(g)) > 10 for g in order), wrap=many)
     for ax in list(axes.flat)[n:]:
         ax.set_visible(False)
-    fig.tight_layout(w_pad=1.0, h_pad=1.0)
     save(fig, base, formats, outputs)
     plt.close(fig)
 
@@ -297,7 +305,9 @@ def effects_figure(plt, rows, order, base_group, colors, base, formats, outputs)
     if not comps:
         return
     n = len(rows)
-    fig, ax = plt.subplots(figsize=(SINGLE_COL_IN, 0.6 + 0.22 * n))
+    legend_cols = 1 if len(comps) == 1 else 2
+    legend_in = 0.12 + 0.15 * math.ceil(len(comps) / legend_cols) if len(comps) > 1 else 0.0
+    fig, ax = plt.subplots(figsize=(SINGLE_COL_IN, 0.85 + 0.22 * n + legend_in), layout="constrained")
     ax.axvspan(-DELTA_SMALL, DELTA_SMALL, color="0.9", zorder=0, linewidth=0)
     for t in (DELTA_MEDIUM, DELTA_LARGE):
         for s in (-1, 1):
@@ -315,18 +325,18 @@ def effects_figure(plt, rows, order, base_group, colors, base, formats, outputs)
             ax.scatter([c["cliffs_delta"]], [n - 1 - i + off], s=16, marker="o", zorder=3,
                        color=colors[g] if sig else "white", edgecolors=colors[g], linewidths=0.9)
     ax.set_yticks(range(n))
-    ax.set_yticklabels([r["label"] for r in reversed(rows)])
+    ax.set_yticklabels([textwrap.fill(r["label"], 22) for r in reversed(rows)])
     ax.set_xlim(-1.05, 1.05)
     ax.set_xticks([-1, -0.5, 0, 0.5, 1])
     ax.set_ylim(-0.6, n - 0.4)
     ax.grid(False)
-    ax.set_xlabel(f"Cliff's δ vs {display_name(base_group)}  (filled: p < 0.05)")
+    ax.set_xlabel(f"Cliff's δ (filled: p < 0.05)\nvs {display_name(base_group)}")
     if len(comps) > 1:
         from matplotlib.lines import Line2D
         handles = [Line2D([], [], marker="o", linestyle="", markersize=4, color=colors[g], label=display_name(g))
                    for g in comps]
-        ax.legend(handles=handles, loc="upper center", bbox_to_anchor=(0.5, -0.18 - 0.6 / max(n, 1)), ncol=min(len(comps), 3),
-                  frameon=False, handletextpad=0.3, columnspacing=1.0)
+        fig.legend(handles=handles, loc="outside lower center", ncol=legend_cols,
+                   frameon=False, handletextpad=0.3, columnspacing=1.0)
     save(fig, base, formats, outputs)
     plt.close(fig)
 

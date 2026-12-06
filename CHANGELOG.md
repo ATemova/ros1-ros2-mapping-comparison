@@ -20,6 +20,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Fixed
 
+- Paper figures have exactly the column widths they are made for (3.5 in single, 7.16 in double): constrained layout instead of tight-bbox cropping, which had made them 3.1–4.1 in wide and per-metric figures with 5+ groups 5 in wide. With 5+ groups (e.g. Humble/Jazzy × three RMWs) group names are wrapped onto two lines instead of overlapping, per-metric figures use the double column, and the effects legend and axis label stay inside the column. The two-group LaTeX table fits one column (`\tabcolsep` 4pt).
 - Windows (and any non-UTF-8 locale): scripts crashed with `UnicodeEncodeError` when printing δ/α/± to a pipe or redirected output (e.g. `compare_groups.py`, `sample_size.py`, and 11 failing tests). Entry-point scripts now write stdout/stderr as UTF-8, and every text `open()` and `subprocess.run(text=True)` uses `encoding="utf-8"` explicitly.
 
 ## [0.3.0] - 2026-11-05
