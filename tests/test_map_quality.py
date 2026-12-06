@@ -60,7 +60,7 @@ class MapQualityTest(unittest.TestCase):
             f.write(f"P5\n# comment\n{cls_.shape[1]} {cls_.shape[0]}\n255\n".encode())
             f.write(img.tobytes())
         path = os.path.join(self.d, name + ".yaml")
-        with open(path, "w") as f:
+        with open(path, "w", encoding="utf-8") as f:
             f.write(f"image: {name}.pgm\nresolution: {res}\norigin: [{origin[0]}, {origin[1]}, {origin[2]}]\n"
                     "negate: 0\noccupied_thresh: 0.65\nfree_thresh: 0.196\n")
         return load_map(path)
@@ -79,9 +79,9 @@ class MapQualityTest(unittest.TestCase):
         cls_, res, origin = room()
         self.write("moved_run", cls_, res, origin)
         path = os.path.join(self.d, "moved_run.yaml")
-        with open(path) as f:
+        with open(path, encoding="utf-8") as f:
             text = f.read()
-        with open(path, "w") as f:
+        with open(path, "w", encoding="utf-8") as f:
             f.write(text.replace("image: moved_run.pgm", "image: /__w/repo/repo/results/raw/x/moved_run.pgm"))
         self.assertEqual(load_map(path)["cls"].shape, cls_.shape)
 

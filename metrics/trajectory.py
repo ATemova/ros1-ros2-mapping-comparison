@@ -55,7 +55,7 @@ def rot_angle(R):
 # ---------------------------------------------------------------- TUM io
 def read_tum(path):
     stamps, poses = [], []
-    with open(path) as f:
+    with open(path, encoding="utf-8") as f:
         for line in f:
             line = line.strip()
             if not line or line.startswith("#"):
@@ -70,7 +70,7 @@ def read_tum(path):
 
 
 def write_tum(path, rows):
-    with open(path, "w") as f:
+    with open(path, "w", encoding="utf-8") as f:
         for t, x, y, yaw in rows:
             f.write(f"{t:.6f} {x:.6f} {y:.6f} 0.000000 0.000000 0.000000 "
                     f"{math.sin(yaw / 2):.9f} {math.cos(yaw / 2):.9f}\n")
@@ -218,4 +218,7 @@ def main():
 
 
 if __name__ == "__main__":
+    for _stream in (sys.stdout, sys.stderr):
+        if hasattr(_stream, "reconfigure"):
+            _stream.reconfigure(encoding="utf-8")
     main()

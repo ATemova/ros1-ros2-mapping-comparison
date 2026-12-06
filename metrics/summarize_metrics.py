@@ -40,6 +40,9 @@ def main():
 
 
 if __name__ == "__main__":
+    for _stream in (sys.stdout, sys.stderr):
+        if hasattr(_stream, "reconfigure"):
+            _stream.reconfigure(encoding="utf-8")
     print("summarize_metrics.py is deprecated and will be removed in v2.0.0; use metrics/analyze_run.py "
           "(docs/interface.md).", file=sys.stderr)
     main()

@@ -44,7 +44,7 @@ def strip(frame):
 
 class EventWriter:
     def __init__(self, path, frames):
-        self.f = open(path, "w", newline="")
+        self.f = open(path, "w", newline="", encoding="utf-8")
         self.w = csv.writer(self.f)
         self.w.writerow(COLUMNS)
         self.last_flush = time.time()
@@ -201,4 +201,7 @@ def main():
 
 
 if __name__ == "__main__":
+    for _stream in (sys.stdout, sys.stderr):
+        if hasattr(_stream, "reconfigure"):
+            _stream.reconfigure(encoding="utf-8")
     main()

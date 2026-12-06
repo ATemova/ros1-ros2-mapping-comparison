@@ -44,7 +44,7 @@ class PaperFiguresTest(unittest.TestCase):
             os.makedirs(os.path.join(cls.reports, tag))
             r = subprocess.run([sys.executable, CG, "--results", raw, "--tag", "t",
                                 "--json", os.path.join(cls.reports, tag, "report.json")] + extra,
-                               capture_output=True, text=True)
+                               capture_output=True, text=True, encoding="utf-8")
             assert r.returncode == 0, r.stderr
 
     @classmethod
@@ -53,18 +53,18 @@ class PaperFiguresTest(unittest.TestCase):
 
     def run_pf(self, out, *args):
         return subprocess.run([sys.executable, PF, "--reports", self.reports, "--out", out] + list(args),
-                              capture_output=True, text=True)
+                              capture_output=True, text=True, encoding="utf-8")
 
     def test_tables(self):
         out = os.path.join(self.d, "tables_only")
         r = self.run_pf(out, "--tags", "main", "rmw", "--tables-only")
         self.assertEqual(r.returncode, 0, r.stderr)
-        main = open(os.path.join(out, "tables", "main.tex")).read()
+        main = open(os.path.join(out, "tables", "main.tex"), encoding="utf-8").read()
         for s in (r"\toprule", r"\midrule", r"\bottomrule", r"\label{tab:main}", r"\begin{table}[t]",
                   "ROS 1", "ROS 2", r"SLAM process CPU mean (\% core)", r"$\pm$", "$-$"):
             self.assertIn(s, main)
         self.assertNotIn("p_{\\mathrm{Holm}}", main)  # one comparison: no adjustment
-        rmw = open(os.path.join(out, "tables", "rmw.tex")).read()
+        rmw = open(os.path.join(out, "tables", "rmw.tex"), encoding="utf-8").read()
         for s in (r"\begin{table*}[t]", r"$p_{\mathrm{Holm}}$", r"$p_{\mathrm{KW}}$", "Fast DDS", "Cyclone DDS",
                   "Zenoh"):
             self.assertIn(s, rmw)
@@ -73,12 +73,12 @@ class PaperFiguresTest(unittest.TestCase):
         for line in rmw.splitlines():
             if line.startswith(r"\quad"):
                 self.assertEqual(line.count(" & ") + 1, len(spec), line)
-        idx = json.load(open(os.path.join(out, "generated.json")))
+        idx = json.load(open(os.path.join(out, "generated.json"), encoding="utf-8"))
         self.assertEqual([e["name"] for e in idx["reports"]], ["main", "rmw"])
         self.assertEqual(len(idx["reports"][0]["report_sha256"]), 64)
 
     def test_values_match_report(self):
-        rep = json.load(open(os.path.join(self.reports, "main", "report.json")))
+        rep = json.load(open(os.path.join(self.reports, "main", "report.json"), encoding="utf-8"))
         row = next(r for r in rep["metrics"] if r["metric"] == "cpu_mean")
         tex = pf.table_tex(rep, [row], "x")
         m = row["groups"]["ros1"]
@@ -108,7 +108,7 @@ class PaperFiguresTest(unittest.TestCase):
         self.assertEqual(r.returncode, 2)
 
     def test_metric_selection(self):
-        rep = json.load(open(os.path.join(self.reports, "rmw", "report.json")))
+        rep = json.load(open(os.path.join(self.reports, "rmw", "report.json"), encoding="utf-8"))
         self.assertEqual([r["metric"] for r in pf.select_rows(rep, ["cpu_mean"], False)], ["cpu_mean"])
         self.assertEqual(len(pf.select_rows(rep, None, True)), len(rep["metrics"]))
         default = [r["metric"] for r in pf.select_rows(rep, None, False)]

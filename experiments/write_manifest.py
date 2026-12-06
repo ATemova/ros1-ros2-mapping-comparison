@@ -72,7 +72,7 @@ def bag_hash(path):
     key = {"size": os.path.getsize(path) if os.path.isfile(path) else None, "mtime": st.st_mtime}
     cache = f"{path}.sha256.json"
     try:
-        with open(cache) as f:
+        with open(cache, encoding="utf-8") as f:
             c = json.load(f)
         if c.get("key") == key:
             return c["sha256"], c["size_bytes"]
@@ -80,7 +80,7 @@ def bag_hash(path):
         pass
     digest, size = sha256_path(path)
     try:
-        with open(cache, "w") as f:
+        with open(cache, "w", encoding="utf-8") as f:
             json.dump({"key": key, "sha256": digest, "size_bytes": size}, f)
     except OSError:
         pass
@@ -93,7 +93,7 @@ def git_dirty():
         return env == "true"
     try:
         out = subprocess.run(["git", "-C", REPO, "status", "--porcelain", "--untracked-files=no"],
-                             capture_output=True, text=True, timeout=10)
+                             capture_output=True, text=True, timeout=10, encoding="utf-8")
         if out.returncode == 0:
             return bool(out.stdout.strip())
     except (OSError, subprocess.SubprocessError):
@@ -107,7 +107,7 @@ def ros_package_versions(distro):
     names = [f"ros-{distro}-{p}" for p in ROS_PACKAGES]
     try:
         out = subprocess.run(["dpkg-query", "-W", "-f=${Package} ${Version}\\n"] + names,
-                             capture_output=True, text=True, timeout=20)
+                             capture_output=True, text=True, timeout=20, encoding="utf-8")
     except (OSError, subprocess.SubprocessError):
         return {}
     versions = {}
@@ -131,7 +131,7 @@ def python_versions():
 
 def os_release():
     try:
-        with open("/etc/os-release") as f:
+        with open("/etc/os-release", encoding="utf-8") as f:
             for line in f:
                 if line.startswith("PRETTY_NAME="):
                     return line.split("=", 1)[1].strip().strip('"')
@@ -151,7 +151,7 @@ def main():
 
     meta = {}
     try:
-        with open(os.path.join(args.run_dir, "run_meta.json")) as f:
+        with open(os.path.join(args.run_dir, "run_meta.json"), encoding="utf-8") as f:
             meta = json.load(f)
     except (OSError, ValueError):
         pass
@@ -203,10 +203,13 @@ def main():
         },
         "env": {k: os.environ[k] for k in ENV_KEYS if os.environ.get(k)},
     }
-    with open(os.path.join(args.run_dir, "run_manifest.json"), "w") as f:
+    with open(os.path.join(args.run_dir, "run_manifest.json"), "w", encoding="utf-8") as f:
         json.dump(manifest, f, indent=2, sort_keys=True)
         f.write("\n")
 
 
 if __name__ == "__main__":
+    for _stream in (sys.stdout, sys.stderr):
+        if hasattr(_stream, "reconfigure"):
+            _stream.reconfigure(encoding="utf-8")
     main()

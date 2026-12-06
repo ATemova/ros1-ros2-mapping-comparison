@@ -44,14 +44,14 @@ FIGURE_METRICS = [
 
 def read_json(path):
     try:
-        with open(path) as f:
+        with open(path, encoding="utf-8") as f:
             return json.load(f)
     except (OSError, ValueError):
         return None
 
 
 def read_runs_csv(path):
-    with open(path, newline="") as f:
+    with open(path, newline="", encoding="utf-8") as f:
         return list(csv.DictReader(f))
 
 
@@ -111,7 +111,7 @@ def figures(rows, groups, out_dir):
         if not os.path.exists(path):
             return None
         t, cpu, rss = [], [], []
-        with open(path, newline="") as f:
+        with open(path, newline="", encoding="utf-8") as f:
             for r in csv.DictReader(f):
                 if r.get("role") == role and int(r.get("n_procs") or 0) > 0:
                     t.append(float(r["elapsed_time_sec"]))
@@ -147,7 +147,7 @@ def figures(rows, groups, out_dir):
     # 3. trajectories (first run of each group) against the reference
     def tum_xy(path):
         xs, ys = [], []
-        with open(path) as f:
+        with open(path, encoding="utf-8") as f:
             for line in f:
                 v = line.split()
                 if len(v) == 8:
@@ -273,7 +273,7 @@ def main():
            "--markdown", os.path.join(out, "stats.md")] + extra
     if args.baseline:
         cmd += ["--baseline", args.baseline]
-    cg = subprocess.run(cmd, capture_output=True, text=True)
+    cg = subprocess.run(cmd, capture_output=True, text=True, encoding="utf-8")
     stats_ok = cg.returncode == 0 or os.path.exists(os.path.join(out, "report.json"))
 
     lines = [f"# {args.title or 'Mapping comparison report'}: `{args.tag}`", "",
@@ -304,7 +304,7 @@ def main():
         lines += ["", f"Bag `{c.get('bag_id')}` at {c.get('rate')}× · algorithm `{c.get('algo')}` · "
                       f"mode `{c.get('mode')}`.", ""]
 
-        with open(os.path.join(out, "stats.md")) as f:
+        with open(os.path.join(out, "stats.md"), encoding="utf-8") as f:
             stats_md = f.read()
         lines += ["## Results", "", stats_md.replace("## ", "### ", 1), ""]
         if cg.returncode != 0 and cg.stderr.strip():
@@ -330,9 +330,9 @@ def main():
                              run_dirs=selected)
             if mc["order"]:
                 md = consistency_markdown(mc)
-                with open(os.path.join(out, "map_consistency.md"), "w") as f:
+                with open(os.path.join(out, "map_consistency.md"), "w", encoding="utf-8") as f:
                     f.write(md)
-                with open(os.path.join(out, "map_consistency.json"), "w") as f:
+                with open(os.path.join(out, "map_consistency.json"), "w", encoding="utf-8") as f:
                     json.dump(mc, f, indent=2)
                 lines += [md.replace("## ", "## ", 1), ""]
         except Exception as e:  # noqa: BLE001
@@ -356,7 +356,7 @@ def main():
     targets = [os.path.join(out, "report.md")] + ([args.latest] if args.latest else [])
     for target in targets:
         os.makedirs(os.path.dirname(os.path.abspath(target)), exist_ok=True)
-        with open(target, "w") as f:
+        with open(target, "w", encoding="utf-8") as f:
             f.write(resolve_links(report, os.path.dirname(os.path.abspath(target))))
         print(target)
 
@@ -365,4 +365,7 @@ def main():
 
 
 if __name__ == "__main__":
+    for _stream in (sys.stdout, sys.stderr):
+        if hasattr(_stream, "reconfigure"):
+            _stream.reconfigure(encoding="utf-8")
     main()

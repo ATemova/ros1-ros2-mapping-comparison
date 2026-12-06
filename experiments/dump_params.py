@@ -57,10 +57,10 @@ def main():
         sys.exit(2)
     stack, dump_path, config_path, out_path = sys.argv[1:]
 
-    with open(config_path) as f:
+    with open(config_path, encoding="utf-8") as f:
         config = yaml.safe_load(f) or {}
     try:
-        with open(dump_path) as f:
+        with open(dump_path, encoding="utf-8") as f:
             dump = yaml.safe_load(f)
     except (OSError, yaml.YAMLError) as e:
         print(f"Could not read parameter dump {dump_path}: {e}", file=sys.stderr)
@@ -85,7 +85,7 @@ def main():
         "missing": missing,
         "use_sim_time": held.get("use_sim_time"),
     }
-    with open(out_path, "w") as f:
+    with open(out_path, "w", encoding="utf-8") as f:
         json.dump(report, f, indent=2, sort_keys=True)
         f.write("\n")
 
@@ -99,4 +99,7 @@ def main():
 
 
 if __name__ == "__main__":
+    for _stream in (sys.stdout, sys.stderr):
+        if hasattr(_stream, "reconfigure"):
+            _stream.reconfigure(encoding="utf-8")
     main()

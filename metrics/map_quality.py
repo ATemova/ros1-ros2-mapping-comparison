@@ -76,11 +76,11 @@ def read_pgm(path):
 def _parse_yaml(path):
     try:
         import yaml
-        with open(path) as f:
+        with open(path, encoding="utf-8") as f:
             return yaml.safe_load(f)
     except ImportError:
         out = {}
-        with open(path) as f:
+        with open(path, encoding="utf-8") as f:
             for line in f:
                 line = line.split("#", 1)[0].strip()
                 if ":" not in line:
@@ -313,7 +313,7 @@ def write_registered(plan, plan_yaml, affine, out_yaml):
     stem = out_yaml[:-5] if out_yaml.endswith(".yaml") else out_yaml
     os.makedirs(os.path.dirname(os.path.abspath(stem)) or ".", exist_ok=True)
     shutil.copy(src, stem + ".pgm")
-    with open(stem + ".yaml", "w") as f:
+    with open(stem + ".yaml", "w", encoding="utf-8") as f:
         f.write(f"image: {os.path.basename(stem)}.pgm\nresolution: {plan['res']}\n"
                 f"origin: [{o[0]:.6f}, {o[1]:.6f}, {yaw:.9f}]\n"
                 f"negate: {int(meta.get('negate', 0))}\noccupied_thresh: {meta.get('occupied_thresh', 0.65)}\n"
@@ -453,7 +453,7 @@ def consistency(results_dir, tag, max_angle_deg, group_by="variant", run_dirs=No
     runs = []
     for meta_path in sorted(glob.glob(os.path.join(results_dir, "*", "*", "run_meta.json"))):
         d = os.path.dirname(meta_path)
-        with open(meta_path) as f:
+        with open(meta_path, encoding="utf-8") as f:
             meta = json.load(f)
         if tags and meta.get("run_tag") not in tags:
             continue
@@ -571,12 +571,15 @@ def main():
         md = consistency_markdown(rep)
         print(md, end="")
         if args.json:
-            with open(args.json, "w") as f:
+            with open(args.json, "w", encoding="utf-8") as f:
                 json.dump(rep, f, indent=2)
         if args.markdown:
-            with open(args.markdown, "w") as f:
+            with open(args.markdown, "w", encoding="utf-8") as f:
                 f.write(md)
 
 
 if __name__ == "__main__":
+    for _stream in (sys.stdout, sys.stderr):
+        if hasattr(_stream, "reconfigure"):
+            _stream.reconfigure(encoding="utf-8")
     main()

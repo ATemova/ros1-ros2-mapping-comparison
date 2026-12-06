@@ -60,22 +60,25 @@ def main():
     src_stem, dst_stem = args.bag[:-4], args.out[:-4] if args.out.endswith(".bag") else args.out
     gt = f"{src_stem}.groundtruth.tum"
     if os.path.exists(gt):
-        with open(gt) as f, open(f"{dst_stem}.groundtruth.tum", "w") as g:
+        with open(gt, encoding="utf-8") as f, open(f"{dst_stem}.groundtruth.tum", "w", encoding="utf-8") as g:
             for line in f:
                 parts = line.split()
                 if parts and not line.startswith("#") and t0 / 1e9 <= float(parts[0]) < t1 / 1e9:
                     g.write(line)
     ref = f"{src_stem}.reference.yaml"
     if os.path.exists(ref):
-        with open(ref) as f:
+        with open(ref, encoding="utf-8") as f:
             text = f.read()
         old_img = os.path.basename(src_stem) + ".reference.pgm"
         new_img = os.path.basename(dst_stem) + ".reference.pgm"
-        with open(f"{dst_stem}.reference.yaml", "w") as f:
+        with open(f"{dst_stem}.reference.yaml", "w", encoding="utf-8") as f:
             f.write(text.replace(old_img, new_img))
         shutil.copy(f"{src_stem}.reference.pgm", f"{dst_stem}.reference.pgm")
     print(f"{written} messages, {args.seconds:g} s -> {args.out}")
 
 
 if __name__ == "__main__":
+    for _stream in (sys.stdout, sys.stderr):
+        if hasattr(_stream, "reconfigure"):
+            _stream.reconfigure(encoding="utf-8")
     main()

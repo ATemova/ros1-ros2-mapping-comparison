@@ -150,7 +150,7 @@ def main():
 
     files = []
     try:
-        f = open(args.output, "w", newline="")
+        f = open(args.output, "w", newline="", encoding="utf-8")
         files.append(f)
         writer = csv.writer(f)
         writer.writerow([
@@ -164,7 +164,7 @@ def main():
 
         proc_writer = None
         if args.proc_output:
-            pf = open(args.proc_output, "w", newline="")
+            pf = open(args.proc_output, "w", newline="", encoding="utf-8")
             files.append(pf)
             proc_writer = csv.writer(pf)
             proc_writer.writerow(["timestamp_unix", "elapsed_time_sec", "role",
@@ -172,7 +172,7 @@ def main():
 
         net_writer = None
         if args.net_output:
-            nf = open(args.net_output, "w", newline="")
+            nf = open(args.net_output, "w", newline="", encoding="utf-8")
             files.append(nf)
             net_writer = csv.writer(nf)
             net_writer.writerow(["timestamp_unix", "elapsed_time_sec", "iface",
@@ -223,4 +223,7 @@ def main():
 
 
 if __name__ == "__main__":
+    for _stream in (sys.stdout, sys.stderr):
+        if hasattr(_stream, "reconfigure"):
+            _stream.reconfigure(encoding="utf-8")
     main()

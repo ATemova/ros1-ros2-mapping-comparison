@@ -15,7 +15,7 @@ class InterfaceTest(unittest.TestCase):
     @classmethod
     def setUpClass(cls):
         import json
-        with open(ci.SNAPSHOT) as f:
+        with open(ci.SNAPSHOT, encoding="utf-8") as f:
             cls.recorded = json.load(f)
         cls.current = ci.collect()
 
@@ -29,7 +29,7 @@ class InterfaceTest(unittest.TestCase):
                                     "docs/interface.json")
 
     def test_documented_in_interface_md(self):
-        with open(os.path.join(HERE, os.pardir, "docs", "interface.md")) as f:
+        with open(os.path.join(HERE, os.pardir, "docs", "interface.md"), encoding="utf-8") as f:
             doc = f.read()
         for script in ci.STABLE_CLIS:
             self.assertIn(f"`{script}`", doc)

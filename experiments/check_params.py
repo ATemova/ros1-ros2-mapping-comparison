@@ -126,7 +126,7 @@ LEGACY_KEYS = {
 
 
 def load(path):
-    with open(path) as f:
+    with open(path, encoding="utf-8") as f:
         data = yaml.safe_load(f) or {}
     if not isinstance(data, dict):
         raise ValueError(f"{path}: top level must be a mapping")
@@ -258,7 +258,7 @@ def main():
     errors = validate(st, gm)
     if args.check_doc:
         try:
-            current = open(DOC).read()
+            current = open(DOC, encoding="utf-8").read()
         except OSError:
             current = ""
         if current != markdown(st, gm):
@@ -273,4 +273,7 @@ def main():
 
 
 if __name__ == "__main__":
+    for _stream in (sys.stdout, sys.stderr):
+        if hasattr(_stream, "reconfigure"):
+            _stream.reconfigure(encoding="utf-8")
     main()

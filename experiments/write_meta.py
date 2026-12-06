@@ -39,7 +39,7 @@ def git_info(repo_root):
     git_dir = os.path.join(repo_root, ".git")
     head_path = os.path.join(git_dir, "HEAD")
     try:
-        head = open(head_path).read().strip()
+        head = open(head_path, encoding="utf-8").read().strip()
     except OSError:
         return {"commit": None, "branch": None}
     if not head.startswith("ref: "):
@@ -47,11 +47,11 @@ def git_info(repo_root):
     ref = head[5:]
     branch = ref.rsplit("/", 1)[-1]
     try:
-        return {"commit": open(os.path.join(git_dir, ref)).read().strip(), "branch": branch}
+        return {"commit": open(os.path.join(git_dir, ref), encoding="utf-8").read().strip(), "branch": branch}
     except OSError:
         pass
     try:
-        for line in open(os.path.join(git_dir, "packed-refs")):
+        for line in open(os.path.join(git_dir, "packed-refs"), encoding="utf-8"):
             parts = line.strip().split(" ")
             if len(parts) == 2 and parts[1] == ref:
                 return {"commit": parts[0], "branch": branch}
@@ -82,7 +82,7 @@ def mem_total_mb():
 
 def _read(path):
     try:
-        with open(path) as f:
+        with open(path, encoding="utf-8") as f:
             return f.read().strip()
     except OSError:
         return None
@@ -168,10 +168,13 @@ def main():
         "python": platform.python_version(),
     }
 
-    with open(out, "w") as f:
+    with open(out, "w", encoding="utf-8") as f:
         json.dump(meta, f, indent=2, sort_keys=True)
         f.write("\n")
 
 
 if __name__ == "__main__":
+    for _stream in (sys.stdout, sys.stderr):
+        if hasattr(_stream, "reconfigure"):
+            _stream.reconfigure(encoding="utf-8")
     main()

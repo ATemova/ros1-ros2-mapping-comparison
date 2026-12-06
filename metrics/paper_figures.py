@@ -354,7 +354,7 @@ def sha256(path):
 
 def generate(report_path, name, out, formats, metrics=None, all_metrics=False, figure_metrics=None,
              caption=None, float_env=True, figures=True):
-    with open(report_path) as f:
+    with open(report_path, encoding="utf-8") as f:
         report = json.load(f)
     for key in ("groups", "baseline", "metrics", "runs"):
         if key not in report:
@@ -370,7 +370,7 @@ def generate(report_path, name, out, formats, metrics=None, all_metrics=False, f
     outputs = []
 
     tpath = os.path.join(tables, f"{name}.tex")
-    with open(tpath, "w") as f:
+    with open(tpath, "w", encoding="utf-8") as f:
         f.write(table_tex(report, rows, name, caption=caption, float_env=float_env))
     outputs.append(tpath)
 
@@ -449,12 +449,12 @@ def main(argv=None):
     existing = {}
     if os.path.isfile(index):
         try:
-            with open(index) as f:
+            with open(index, encoding="utf-8") as f:
                 existing = {e["name"]: e for e in json.load(f).get("reports", [])}
         except (OSError, ValueError, KeyError, TypeError):
             existing = {}
     existing.update({e["name"]: e for e in entries})
-    with open(index, "w") as f:
+    with open(index, "w", encoding="utf-8") as f:
         json.dump({"generator": "metrics/paper_figures.py", "reports": [existing[k] for k in sorted(existing)]},
                   f, indent=2)
         f.write("\n")
@@ -462,4 +462,7 @@ def main(argv=None):
 
 
 if __name__ == "__main__":
+    for _stream in (sys.stdout, sys.stderr):
+        if hasattr(_stream, "reconfigure"):
+            _stream.reconfigure(encoding="utf-8")
     sys.exit(main())

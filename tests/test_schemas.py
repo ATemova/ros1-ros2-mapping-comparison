@@ -47,7 +47,7 @@ class SchemaContractTest(unittest.TestCase):
         shutil.rmtree(self.d)
 
     def load(self, name):
-        with open(os.path.join(self.d, name)) as f:
+        with open(os.path.join(self.d, name), encoding="utf-8") as f:
             return json.load(f)
 
     def assertValid(self, doc, name):
@@ -87,7 +87,7 @@ class SchemaContractTest(unittest.TestCase):
 
     def test_effective_params_from_writer(self):
         dump = os.path.join(self.d, "dump.yaml")
-        with open(os.path.join(REPO, "config", "slam_toolbox.yaml")) as f, open(dump, "w") as g:
+        with open(os.path.join(REPO, "config", "slam_toolbox.yaml"), encoding="utf-8") as f, open(dump, "w", encoding="utf-8") as g:
             g.write("/slam_toolbox:\n  ros__parameters:\n")
             for line in f:
                 if line.strip() and not line.startswith("#"):
@@ -107,9 +107,9 @@ class SchemaContractTest(unittest.TestCase):
             self.assertValid(m, "run_metrics")
             os.makedirs(os.path.join(self.d, "run"))
             for name, doc in (("run_metrics", m),):
-                with open(os.path.join(self.d, "run", f"{name}.json"), "w") as f:
+                with open(os.path.join(self.d, "run", f"{name}.json"), "w", encoding="utf-8") as f:
                     json.dump(doc, f)
-            with open(os.path.join(self.d, "run", "run_meta.json"), "w") as f:
+            with open(os.path.join(self.d, "run", "run_meta.json"), "w", encoding="utf-8") as f:
                 json.dump({"schema_version": 1}, f)
             problems = validate_run(os.path.join(self.d, "run"), self.schemas)
             self.assertIn("run_meta", problems)

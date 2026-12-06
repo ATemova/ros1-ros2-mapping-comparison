@@ -22,13 +22,13 @@ def make_run(root, name, cpu, slam_cpu, **meta):
     m = {"algo": "slam_toolbox", "mode": "replay", "bag_id": "b", "rate": 1.0, "run_tag": "t",
          "role": "all", "exit_status": 0}
     m.update(meta)
-    with open(os.path.join(d, "run_meta.json"), "w") as f:
+    with open(os.path.join(d, "run_meta.json"), "w", encoding="utf-8") as f:
         json.dump(m, f)
-    with open(os.path.join(d, "cpu_mem.csv"), "w") as f:
+    with open(os.path.join(d, "cpu_mem.csv"), "w", encoding="utf-8") as f:
         f.write("elapsed_time_sec,cpu_percent_total,memory_mb\n")
         for t in range(10):
             f.write(f"{t},{cpu + (t % 3) * 0.1},{900 + t}\n")
-    with open(os.path.join(d, "run_metrics.json"), "w") as f:
+    with open(os.path.join(d, "run_metrics.json"), "w", encoding="utf-8") as f:
         json.dump({"summary": {"slam_cpu_mean": slam_cpu}}, f)
 
 
@@ -48,7 +48,7 @@ class CompareGroupsTest(unittest.TestCase):
 
     def run_cg(self, *args):
         return subprocess.run([sys.executable, SCRIPT, "--results", self.d, "--tag", "t"] + list(args),
-                              capture_output=True, text=True)
+                              capture_output=True, text=True, encoding="utf-8")
 
     def test_stack_grouping_refuses_mixed_rmw(self):
         r = self.run_cg()
@@ -59,7 +59,7 @@ class CompareGroupsTest(unittest.TestCase):
         out = os.path.join(self.d, "r.json")
         r = self.run_cg("--stack", "ros2", "--group-by", "rmw", "--json", out)
         self.assertEqual(r.returncode, 0, r.stderr)
-        rep = json.load(open(out))
+        rep = json.load(open(out, encoding="utf-8"))
         self.assertEqual(rep["groups"][0], "rmw_fastrtps_cpp")
         row = next(m for m in rep["metrics"] if m["metric"] == "slam_cpu_mean")
         self.assertLess(row["kruskal_wallis"]["p"], 0.01)

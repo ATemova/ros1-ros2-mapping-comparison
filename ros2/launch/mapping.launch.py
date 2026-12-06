@@ -77,7 +77,7 @@ def _setup(context):
         )
 
     params_path = os.path.join(config_dir, f"{algo}.yaml")
-    with open(params_path) as f:
+    with open(params_path, encoding="utf-8") as f:
         params = yaml.safe_load(f) or {}
     if not isinstance(params, dict):
         raise RuntimeError(f"{params_path} must be a flat mapping of parameters")

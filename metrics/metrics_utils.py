@@ -8,7 +8,7 @@ def read_metrics(filename):
     mem = []
 
     try:
-        with open(filename, newline="") as f:
+        with open(filename, newline="", encoding="utf-8") as f:
             reader = csv.DictReader(f)
 
             if reader.fieldnames is None:

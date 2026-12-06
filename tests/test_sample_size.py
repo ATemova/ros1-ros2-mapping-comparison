@@ -60,10 +60,10 @@ class SampleSizeScriptTest(unittest.TestCase):
     def test_plan(self):
         out = os.path.join(self.d, "plan.json")
         r = subprocess.run([sys.executable, SCRIPT, "--results", self.d, "--tag", "t", "--json", out],
-                           capture_output=True, text=True)
+                           capture_output=True, text=True, encoding="utf-8")
         self.assertEqual(r.returncode, 0, r.stderr)
         self.assertIn("Runs needed per group", r.stdout)
-        res = json.load(open(out))
+        res = json.load(open(out, encoding="utf-8"))
         row = next(x for x in res["rows"] if x["metric"] == "slam_cpu_mean")
         self.assertGreater(row["d"], 0)
         self.assertGreaterEqual(row["runs"], 4)
